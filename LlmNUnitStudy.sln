@@ -1,0 +1,22 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LlmNUnitStudy.Api", "LlmNUnitStudy.Api\LlmNUnitStudy.Api.csproj", "{DE237578-67B0-493F-876A-4601482F2DE7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LlmNUnitStudy.Tests", "LlmNUnitStudy.Tests\LlmNUnitStudy.Tests.csproj", "{8B2C9F5E-3D4A-4F12-9C8B-7E5D2A1B6C4F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DE237578-67B0-493F-876A-4601482F2DE7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DE237578-67B0-493F-876A-4601482F2DE7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DE237578-67B0-493F-876A-4601482F2DE7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DE237578-67B0-493F-876A-4601482F2DE7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8B2C9F5E-3D4A-4F12-9C8B-7E5D2A1B6C4F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8B2C9F5E-3D4A-4F12-9C8B-7E5D2A1B6C4F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8B2C9F5E-3D4A-4F12-9C8B-7E5D2A1B6C4F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8B2C9F5E-3D4A-4F12-9C8B-7E5D2A1B6C4F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

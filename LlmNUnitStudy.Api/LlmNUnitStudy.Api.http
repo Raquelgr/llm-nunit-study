@@ -1,0 +1,6 @@
+@LlmNUnitStudy_Api_HostAddress = http://localhost:5170
+
+GET {{LlmNUnitStudy_Api_HostAddress}}/api/retry/orders/abc
+Accept: application/json
+
+###

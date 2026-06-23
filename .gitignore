@@ -1,0 +1,8 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+
+# Rider / IDE (não versionar config)
+.idea/
+*.DotSettings.user
+*.user
