@@ -38,7 +38,7 @@ Each service depends on a domain-specific gateway interface (`IOrderGateway`, `I
 ## Solution layout
 
 ```
-LlmNUnitStudy.sln
+LlmNUnitStudy.slnx
 ├── LlmNUnitStudy.Api/        ASP.NET Core Web API (services under study)
 │   ├── Controllers/          Thin REST endpoints
 │   ├── Services/             Polly-backed service classes (study target).
@@ -83,7 +83,7 @@ The project follows idiomatic C# naming:
 
 ```bash
 dotnet restore
-dotnet build LlmNUnitStudy.sln
+dotnet build LlmNUnitStudy.slnx
 dotnet run --project LlmNUnitStudy.Api
 ```
 

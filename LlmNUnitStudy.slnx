@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="LlmNUnitStudy.Api/LlmNUnitStudy.Api.csproj" />
+  <Project Path="LlmNUnitStudy.Tests/LlmNUnitStudy.Tests.csproj" />
+</Solution>
