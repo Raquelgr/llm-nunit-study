@@ -8,11 +8,16 @@ using LlmNUnitStudy.Api.Services.Retry;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+    });
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<ICircuitBreakerStateHolder, CircuitBreakerStateHolder>();
 builder.Services.AddResiliencePipelines();
 

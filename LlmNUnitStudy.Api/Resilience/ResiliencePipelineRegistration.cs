@@ -27,8 +27,10 @@ public static class ResiliencePipelineRegistration
             });
         });
 
-        services.AddResiliencePipeline<string, PaymentReceipt>(FallbackTimeoutService.PipelineKey, builder =>
+        services.AddResiliencePipeline<string, PaymentReceipt>(FallbackTimeoutService.PipelineKey, (builder, context) =>
         {
+            builder.TimeProvider = context.ServiceProvider.GetRequiredService<TimeProvider>();
+
             builder
                 .AddFallback(new FallbackStrategyOptions<PaymentReceipt>
                 {
@@ -42,6 +44,8 @@ public static class ResiliencePipelineRegistration
 
         services.AddResiliencePipeline(CircuitBreakerService.PipelineKey, (builder, context) =>
         {
+            builder.TimeProvider = context.ServiceProvider.GetRequiredService<TimeProvider>();
+
             var stateHolder = context.ServiceProvider.GetRequiredService<ICircuitBreakerStateHolder>();
 
             builder.AddCircuitBreaker(new CircuitBreakerStrategyOptions
@@ -49,7 +53,7 @@ public static class ResiliencePipelineRegistration
                 FailureRatio = 0.5,
                 MinimumThroughput = 4,
                 SamplingDuration = TimeSpan.FromSeconds(10),
-                BreakDuration = TimeSpan.FromMilliseconds(200),
+                BreakDuration = TimeSpan.FromMilliseconds(500),
                 OnOpened = _ =>
                 {
                     stateHolder.SetState(CircuitBreakerState.Open);
