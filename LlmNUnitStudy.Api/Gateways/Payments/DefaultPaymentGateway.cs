@@ -1,6 +1,6 @@
 namespace LlmNUnitStudy.Api.Gateways.Payments;
 
-//Isso não vai no prompt, bem como o Programa.cs
+// Excluded from the LLM prompt; exists only for manual testing via the API/controller (same as Program.cs)
 public class DefaultPaymentGateway : IPaymentGateway
 {
     public async Task<PaymentReceipt> ProcessPaymentAsync(PaymentRequest request, CancellationToken cancellationToken = default)
