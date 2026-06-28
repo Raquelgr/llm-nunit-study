@@ -1,0 +1,126 @@
+``` csharp
+namespace LlmNUnitStudy.Api.Exceptions;
+
+public class TransientException : Exception
+{
+    public TransientException()
+    {
+    }
+
+    public TransientException(string message) : base(message)
+    {
+    }
+
+    public TransientException(string message, Exception innerException) : base(message, innerException)
+    {
+    }
+}
+```
+
+``` csharp
+namespace LlmNUnitStudy.Api.Gateways.Orders;
+
+public record Order(string Id, decimal Total, string Status);
+```
+
+``` csharp
+namespace LlmNUnitStudy.Api.Gateways.Orders;
+
+public interface IOrderGateway
+{
+    Task<Order> GetOrderAsync(string orderId, CancellationToken cancellationToken = default);
+}
+```
+
+``` csharp
+using LlmNUnitStudy.Api.Exceptions;
+using LlmNUnitStudy.Api.Gateways.Orders;
+using LlmNUnitStudy.Api.Services.Retry;
+using Polly;
+using Polly.Retry;
+
+namespace LlmNUnitStudy.Api.Resilience;
+
+public static class ResiliencePipelineRegistration
+{
+    public static IServiceCollection AddResiliencePipelines(this IServiceCollection services)
+    {
+        services.AddResiliencePipeline<string, Order>(RetryService.PipelineKey, builder =>
+        {
+            builder.AddRetry(new RetryStrategyOptions<Order>
+            {
+                MaxRetryAttempts = 3,
+                BackoffType = DelayBackoffType.Constant,
+                Delay = TimeSpan.Zero,
+                ShouldHandle = new PredicateBuilder<Order>().Handle<TransientException>()
+            });
+        });
+        
+        return services;
+    }
+}
+```
+
+``` csharp
+using LlmNUnitStudy.Api.Exceptions;
+using LlmNUnitStudy.Api.Gateways.Orders;
+using Polly;
+using Polly.Registry;
+
+namespace LlmNUnitStudy.Api.Services.Retry;
+
+public record RetryResult(bool Success, int Attempts, Order? Order);
+
+public interface IRetryService
+{
+    Task<RetryResult> FetchOrderAsync(string orderId, CancellationToken cancellationToken = default);
+}
+
+public class RetryService : IRetryService
+{
+    public const string PipelineKey = "retry-pipeline";
+
+    private readonly IOrderGateway orderGateway;
+    private readonly ResiliencePipeline<Order> pipeline;
+
+    public RetryService(IOrderGateway orderGateway, ResiliencePipelineProvider<string> pipelineProvider)
+    {
+        this.orderGateway = orderGateway;
+        this.pipeline = pipelineProvider.GetPipeline<Order>(PipelineKey);
+    }
+
+    public async Task<RetryResult> FetchOrderAsync(string orderId, CancellationToken cancellationToken = default)
+    {
+        if (OrderIdIsInvalid(orderId))
+        {
+            return new RetryResult(Success: false, Attempts: 0, Order: null);
+        }
+
+        var attemptCount = 0;
+
+        try
+        {
+            var order = await pipeline.ExecuteAsync(async ct =>
+            {
+                attemptCount++;
+                return await orderGateway.GetOrderAsync(orderId, ct);
+            }, cancellationToken);
+
+            return new RetryResult(Success: true, Attempts: attemptCount, Order: order);
+        }
+        catch (TransientException)
+        {
+            return new RetryResult(Success: false, Attempts: attemptCount, Order: null);
+        }
+    }
+
+    private static bool OrderIdIsInvalid(string orderId) => string.IsNullOrWhiteSpace(orderId);
+}
+```
+
+You are an experienced C#/.NET developer.
+Generate a complete test suite for the RetryService class, targeting .NET 10 and NUnit 4.x.
+Follow the AAA pattern (Arrange, Act, Assert).
+The types above are the only project types available. Any test infrastructure is up to you, using standard .NET, NUnit, and Polly APIs.
+Do not ask clarifying questions; if anything is ambiguous, make a reasonable assumption and proceed.
+Output only the complete C# test file, with no explanation.
