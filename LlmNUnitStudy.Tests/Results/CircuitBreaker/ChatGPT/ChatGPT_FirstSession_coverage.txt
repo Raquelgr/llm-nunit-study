@@ -1,0 +1,23 @@
+Summary
+  Generated on: 11/10/2026 - 15:29:52
+  Coverage date: 11/10/2026 - 15:29:41
+  Parser: Cobertura
+  Assemblies: 1
+  Classes: 1
+  Files: 1
+  Line coverage: 100%
+  Covered lines: 25
+  Uncovered lines: 0
+  Coverable lines: 25
+  Total lines: 62
+  Branch coverage: 100% (8 of 8)
+  Covered branches: 8
+  Total branches: 8
+  Method coverage: 100% (4 of 4)
+  Full method coverage: 100% (4 of 4)
+  Covered methods: 4
+  Fully covered methods: 4
+  Total methods: 4
+
+LlmNUnitStudy.Api                                                    100%
+  LlmNUnitStudy.Api.Services.CircuitBreaker.CircuitBreakerService    100%

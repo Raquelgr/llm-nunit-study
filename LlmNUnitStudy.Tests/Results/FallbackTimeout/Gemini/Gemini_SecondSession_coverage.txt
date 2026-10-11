@@ -1,0 +1,23 @@
+Summary
+  Generated on: 11/10/2026 - 15:18:13
+  Coverage date: 11/10/2026 - 15:18:08
+  Parser: Cobertura
+  Assemblies: 1
+  Classes: 1
+  Files: 1
+  Line coverage: 100%
+  Covered lines: 40
+  Uncovered lines: 0
+  Coverable lines: 40
+  Total lines: 70
+  Branch coverage: 100% (8 of 8)
+  Covered branches: 8
+  Total branches: 8
+  Method coverage: 100% (5 of 5)
+  Full method coverage: 100% (5 of 5)
+  Covered methods: 5
+  Fully covered methods: 5
+  Total methods: 5
+
+LlmNUnitStudy.Api                                                      100%
+  LlmNUnitStudy.Api.Services.FallbackTimeout.FallbackTimeoutService    100%

@@ -1,0 +1,23 @@
+Summary
+  Generated on: 11/10/2026 - 14:50:44
+  Coverage date: 11/10/2026 - 14:50:27
+  Parser: Cobertura
+  Assemblies: 1
+  Classes: 1
+  Files: 1
+  Line coverage: 100%
+  Covered lines: 22
+  Uncovered lines: 0
+  Coverable lines: 22
+  Total lines: 54
+  Branch coverage: 100% (2 of 2)
+  Covered branches: 2
+  Total branches: 2
+  Method coverage: 100% (4 of 4)
+  Full method coverage: 100% (4 of 4)
+  Covered methods: 4
+  Fully covered methods: 4
+  Total methods: 4
+
+LlmNUnitStudy.Api                                  100%
+  LlmNUnitStudy.Api.Services.Retry.RetryService    100%
