@@ -1,0 +1,28 @@
+﻿class;model;session;build_status;build_error_count;first_error_code;tests_total;tests_passed;tests_failed;tests_skipped;line_coverage;branch_coverage;error_type;notes
+Retry;ChatGPT;1;no valid submission;N/A;N/A;N/A;N/A;N/A;N/A;N/A;N/A;;
+Retry;ChatGPT;2;compiled;0;N/A;7;6;1;0;100;100;;
+Retry;ChatGPT;3;compiled;0;N/A;6;5;1;0;100;100;;
+Retry;Claude;1;compiled;0;N/A;11;11;0;0;100;100;;
+Retry;Claude;2;compiled;0;N/A;20;20;0;0;100;100;;
+Retry;Claude;3;compiled;0;N/A;18;17;1;0;100;100;;
+Retry;Gemini;1;compiled;0;N/A;7;7;0;0;100;100;;
+Retry;Gemini;2;compiled;0;N/A;7;7;0;0;100;100;;
+Retry;Gemini;3;compiled;0;N/A;7;7;0;0;100;100;;
+FallbackTimeout;ChatGPT;1;compiled;0;N/A;12;11;1;0;87,5;100;;
+FallbackTimeout;ChatGPT;2;compiled;0;N/A;12;11;1;0;87,5;100;;
+FallbackTimeout;ChatGPT;3;compiled;0;N/A;11;10;1;0;87,5;100;;
+FallbackTimeout;Claude;1;compiled;0;N/A;20;18;2;0;87,5;100;;
+FallbackTimeout;Claude;2;did not compile;1;CS1061;N/A;N/A;N/A;N/A;N/A;N/A;;
+FallbackTimeout;Claude;3;compiled;0;N/A;18;17;1;0;87,5;100;;
+FallbackTimeout;Gemini;1;compiled;0;N/A;13;12;1;0;100;100;;
+FallbackTimeout;Gemini;2;compiled;0;N/A;12;12;0;0;100;100;;
+FallbackTimeout;Gemini;3;compiled;0;N/A;12;9;3;0;85;100;;
+CircuitBreaker;ChatGPT;1;compiled;0;N/A;15;15;0;0;100;100;;
+CircuitBreaker;ChatGPT;2;compiled;0;N/A;15;15;0;0;100;100;;
+CircuitBreaker;ChatGPT;3;compiled;0;N/A;13;13;0;0;100;100;;
+CircuitBreaker;Claude;1;compiled;0;N/A;18;18;0;0;100;100;;
+CircuitBreaker;Claude;2;compiled;0;N/A;16;12;4;0;88;100;;
+CircuitBreaker;Claude;3;compiled;0;N/A;19;18;1;0;100;100;;
+CircuitBreaker;Gemini;1;compiled;0;N/A;14;14;0;0;100;100;;
+CircuitBreaker;Gemini;2;compiled;0;N/A;17;17;0;0;100;100;;
+CircuitBreaker;Gemini;3;compiled;0;N/A;15;15;0;0;100;100;;
