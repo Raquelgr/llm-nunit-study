@@ -43,13 +43,13 @@ $ErrorActionPreference = 'Stop'
 # ---------------------------------------------------------------------------------------------
 $Classes  = @('Retry', 'FallbackTimeout', 'CircuitBreaker')
 $Models   = @('ChatGPT', 'Claude', 'Gemini')
-$Sessions = [ordered]@{ FirstSession = 1; SecondSession = 2; ThirdSession = 3 }
+$Sessions = [ordered]@{ FirstSession = 'First'; SecondSession = 'Second'; ThirdSession = 'Third' }
 $Kinds    = @('build', 'test', 'coverage')
 
 # Sets with no files at all that are known and expected (the model did not produce a test file).
 # Format 'Class|Model|Session'. Any other set with no files is also "no valid submission",
 # but is reported as an anomaly because it is not expected.
-$ExpectedNoSubmission = @('Retry|ChatGPT|1')
+$ExpectedNoSubmission = @('Retry|ChatGPT|First')
 
 $NA             = 'N/A'
 $StatusCompiled = 'compiled'
@@ -174,7 +174,7 @@ foreach ($class in $Classes) {
     foreach ($model in $Models) {
         foreach ($sessionName in $Sessions.Keys) {
             $session = $Sessions[$sessionName]
-            $label   = '{0} / {1} / session {2} ({3})' -f $class, $model, $session, $sessionName
+            $label   = '{0} / {1} / {2} session' -f $class, $model, $session
             $issues  = New-Object 'System.Collections.Generic.List[string]'
 
             $files = @{}

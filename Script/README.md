@@ -57,7 +57,7 @@ The file uses a `;` separator, UTF-8 with BOM, and a decimal comma (`87,5`), so 
 
 | Column | Content | Source |
 |---|---|---|
-| `class`, `model`, `session` | e.g. `Retry`, `Claude`, `2` | folder and file name |
+| `class`, `model`, `session` | e.g. `Retry`, `Claude`, `Second` (`First`, `Second` or `Third`) | folder and file name |
 | `build_status` | `compiled`, `did not compile` or `no valid submission` | `_build` |
 | `build_error_count` | number from the `N Error(s)` summary line | `_build` |
 | `first_error_code` | e.g. `CS1061`; `N/A` when the build compiled | `_build` |
