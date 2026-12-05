@@ -4,8 +4,8 @@ Scripts that turn the raw data of the study into the tables used in the thesis.
 
 | Script | Reads | Writes |
 |---|---|---|
-| `Consolidate-AutomaticEvaluation.ps1` | `AutomaticEvaluation\<Class>\<Model>\*.txt` (build, test and coverage outputs) | `AutomaticEvaluation\consolidated.csv` |
-| `aggregate.py` | `ManualEvaluation\<Class>\test_methods.csv` and `test_files.csv` (manual evaluation) | `ManualEvaluation\aggregated\<table>.csv` |
+| `Consolidate-AutomaticEvaluation.ps1` | `Evaluation\Automatic\<Class>\<Model>\*.txt` (build, test and coverage outputs) | `Evaluation\Automatic\consolidated.csv` |
+| `aggregate.py` | `Evaluation\Manual\<Class>\test_methods.csv` and `test_files.csv` (manual evaluation) | `Evaluation\Manual\aggregated\<table>.csv` |
 
 Both scripts find the repository root from their own location, so they can be run from any folder. Neither of them modifies its input.
 
@@ -27,8 +27,8 @@ Optional parameters:
 
 | Parameter | Default | Description |
 |---|---|---|
-| `-ResultsDir` | `<repo root>\AutomaticEvaluation` | Root folder of the raw data. |
-| `-OutputCsv` | `<ResultsDir>\consolidated.csv` | Where to write the CSV. Allowed directly in `AutomaticEvaluation`, refused in its subfolders (see [Safety](#safety)). |
+| `-ResultsDir` | `<repo root>\Evaluation\Automatic` | Root folder of the raw data. |
+| `-OutputCsv` | `<ResultsDir>\consolidated.csv` | Where to write the CSV. Allowed directly in `Evaluation\Automatic`, refused in its subfolders (see [Safety](#safety)). |
 
 Example with a custom output path:
 
@@ -41,12 +41,12 @@ Requirements: Windows PowerShell 5.1 or PowerShell 7+. No modules or extra tools
 ### Input
 
 ```
-AutomaticEvaluation\<Class>\<Model>\<Model>_<FirstSession|SecondSession|ThirdSession>_<build|test|coverage>.txt
+Evaluation\Automatic\<Class>\<Model>\<Model>_<FirstSession|SecondSession|ThirdSession>_<build|test|coverage>.txt
 ```
 
 - Classes: `Retry`, `FallbackTimeout`, `CircuitBreaker`
 - Models: `ChatGPT`, `Claude`, `Gemini`
-- Example: `AutomaticEvaluation\Retry\Claude\Claude_SecondSession_build.txt`
+- Example: `Evaluation\Automatic\Retry\Claude\Claude_SecondSession_build.txt`
 
 The `_build` and `_test` files are UTF-16 LE, as written by `>` in Windows PowerShell 5. The `_coverage` files are ASCII. Both encodings are read correctly.
 
@@ -62,7 +62,7 @@ Portuguese `dotnet` output is also recognized (`Compilação com êxito`, `Falha
 
 ### Output
 
-#### `AutomaticEvaluation\consolidated.csv`
+#### `Evaluation\Automatic\consolidated.csv`
 
 The file uses a `;` separator, UTF-8 with BOM, and a decimal comma (`87,5`), so it opens directly in Excel with a Brazilian locale.
 
@@ -98,11 +98,11 @@ Each of these is printed as a warning. Values that cannot be extracted, or canno
 - Unrecognized format, or a summary line that is missing or repeated.
 - Inconsistent numbers: `Passed + Failed + Skipped ≠ Total`, a compiled build with errors, or a failed build with `0 Error(s)`.
 - A coverage summary that merges several reports (`Parser: MultiReport ...`), or that does not cover exactly one class, the class under test. In either case the coverage number cannot be attributed to the set.
-- A file in `AutomaticEvaluation` whose name does not match the pattern (for example, a typo). The generated CSV is excluded from this check.
+- A file in `Evaluation\Automatic` whose name does not match the pattern (for example, a typo). The generated CSV is excluded from this check.
 
 ### Safety
 
-The script never modifies, moves or deletes the raw data. The only file it writes is the CSV. If `-OutputCsv` points inside an `AutomaticEvaluation\<Class>` subfolder, the script stops before writing anything, so a wrong path cannot overwrite a raw file.
+The script never modifies, moves or deletes the raw data. The only file it writes is the CSV. If `-OutputCsv` points inside an `Evaluation\Automatic\<Class>` subfolder, the script stops before writing anything, so a wrong path cannot overwrite a raw file.
 
 ### Known limitations
 
@@ -124,16 +124,16 @@ Requirements: Python 3, standard library only.
 
 | Option | Default | Description |
 |---|---|---|
-| `--root` | first folder above the script that contains `ManualEvaluation\<Class>` for the three classes | Repository root. |
-| `--out` | `<root>\ManualEvaluation\aggregated` | Where to write the tables. |
+| `--root` | first folder above the script that contains `Evaluation\Manual\<Class>` for the three classes | Repository root. |
+| `--out` | `<root>\Evaluation\Manual\aggregated` | Where to write the tables. |
 
 ### Input
 
-`ManualEvaluation\<Class>\test_methods.csv` has one row per test method and `test_files.csv` one row per test file. Within a class, a suite is identified by `(model, session)`. The `judgment` column holds the evaluator's notes, in Portuguese.
+`Evaluation\Manual\<Class>\test_methods.csv` has one row per test method and `test_files.csv` one row per test file. Within a class, a suite is identified by `(model, session)`. The `judgment` column holds the evaluator's notes, in Portuguese.
 
 ### Output
 
-One CSV per table in `ManualEvaluation\aggregated\`:
+One CSV per table in `Evaluation\Manual\aggregated\`:
 
 | Table | Content |
 |---|---|

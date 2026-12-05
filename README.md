@@ -8,7 +8,7 @@ Can free-tier Large Language Models generate high-quality NUnit unit tests for C
 
 ## Language
 
-The study documents are in Portuguese, because this project supports an undergraduate thesis written in Portuguese for a course at UFMG. This covers the evaluation catalog (`Docs/`) and the evaluator's notes in the manual evaluation (`ManualEvaluation/`). Code, class names, test names and this README stay in English.
+The study documents are in Portuguese, because this project supports an undergraduate thesis written in Portuguese for a course at UFMG. This covers the evaluation catalog (`Docs/`) and the evaluator's notes in the manual evaluation (`Evaluation/Manual/`). Code, class names, test names and this README stay in English.
 
 ## Purpose
 
@@ -57,9 +57,10 @@ LlmNUnitStudy.slnx
 ├── LlmNUnitStudy.Tests/      NUnit project with the generated suites:
 │                             Services/<Class>/<Model>_<Session>Session.cs
 ├── Prompts/                  Prompt given to the LLMs for each class
-├── AutomaticEvaluation/      Raw build, test and coverage outputs per class
-│                             and model, and consolidated.csv (one row per suite)
-├── ManualEvaluation/         Manual evaluation per class (RQ2–RQ4):
+├── Evaluation/
+│   ├── Automatic/            Raw build, test and coverage outputs per class
+│   │                         and model, and consolidated.csv (one row per suite)
+│   └── Manual/               Manual evaluation per class (RQ2–RQ4):
 │                             test_methods.csv, test_files.csv, and the
 │                             aggregated tables in aggregated/
 ├── Tools/                    Consolidate-AutomaticEvaluation.ps1 and aggregate.py

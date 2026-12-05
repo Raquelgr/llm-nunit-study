@@ -6,11 +6,11 @@ Usage:
     python aggregate.py
     python aggregate.py --root <folder> --out <folder>
 
-Inputs : <root>/ManualEvaluation/<Class>/test_methods.csv and test_files.csv
-Outputs: <root>/ManualEvaluation/aggregated/<table>.csv   (override with --out)
+Inputs : <root>/Evaluation/Manual/<Class>/test_methods.csv and test_files.csv
+Outputs: <root>/Evaluation/Manual/aggregated/<table>.csv   (override with --out)
 
 <root> is the repository root: the first folder, starting at this script's folder and going up,
-whose ManualEvaluation folder contains the three class folders. Override with --root.
+whose Evaluation/Manual folder contains the three class folders. Override with --root.
 
 Input tables:
   * Within a class, a suite is identified by (model, session).
@@ -41,8 +41,8 @@ import sys
 from collections import OrderedDict, defaultdict
 from pathlib import Path
 
-INPUT_SUBPATH = ("ManualEvaluation",)
-OUT_SUBPATH = ("ManualEvaluation", "aggregated")
+INPUT_SUBPATH = ("Evaluation", "Manual")
+OUT_SUBPATH = ("Evaluation", "Manual", "aggregated")
 METHODS_FILE = "test_methods.csv"
 FILES_FILE = "test_files.csv"
 CLASSES = ["Retry", "FallbackTimeout", "CircuitBreaker"]
@@ -629,7 +629,7 @@ def table_oracle(resolved):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=None, help="folder containing the class folders")
-    ap.add_argument("--out", default=None, help="output folder (default: <root>/ManualEvaluation/aggregated)")
+    ap.add_argument("--out", default=None, help="output folder (default: <root>/Evaluation/Manual/aggregated)")
     args = ap.parse_args()
 
     try:

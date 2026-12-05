@@ -4,8 +4,8 @@
 
 .DESCRIPTION
     Reads, without modifying, the files
-        AutomaticEvaluation\<Class>\<Model>\<Model>_<FirstSession|SecondSession|ThirdSession>_<build|test|coverage>.txt
-    and writes AutomaticEvaluation\consolidated.csv: one row per set (always 27), ';' separator, UTF-8 with BOM and
+        Evaluation\Automatic\<Class>\<Model>\<Model>_<FirstSession|SecondSession|ThirdSession>_<build|test|coverage>.txt
+    and writes Evaluation\Automatic\consolidated.csv: one row per set (always 27), ';' separator, UTF-8 with BOM and
     decimal comma, so it opens directly in Excel with a Brazilian locale. The console shows only the path of
     the CSV and, if there are any, the anomalies (missing or unparsed files) as warnings.
 
@@ -16,7 +16,7 @@
     reads a .ps1 without a BOM as ANSI.
 
 .PARAMETER ResultsDir
-    Root folder of the raw data. Default: <repository root>\AutomaticEvaluation.
+    Root folder of the raw data. Default: <repository root>\Evaluation\Automatic.
 
 .PARAMETER OutputCsv
     Path of the generated CSV. Default: <ResultsDir>\consolidated.csv. It may sit directly in ResultsDir,
@@ -82,10 +82,10 @@ $PtBr      = [System.Globalization.CultureInfo]::GetCultureInfo('pt-BR')
 # Paths
 # ---------------------------------------------------------------------------------------------
 $repoRoot = Split-Path -Parent $PSScriptRoot
-if (-not $ResultsDir) { $ResultsDir = Join-Path $repoRoot 'AutomaticEvaluation' }
+if (-not $ResultsDir) { $ResultsDir = Join-Path $repoRoot 'Evaluation\Automatic' }
 
 if (-not (Test-Path -LiteralPath $ResultsDir -PathType Container)) {
-    throw "AutomaticEvaluation folder not found: $ResultsDir"
+    throw "Evaluation\Automatic folder not found: $ResultsDir"
 }
 $ResultsDir = (Resolve-Path -LiteralPath $ResultsDir).ProviderPath.TrimEnd('\', '/')
 if (-not $OutputCsv) { $OutputCsv = Join-Path $ResultsDir 'consolidated.csv' }
@@ -94,7 +94,7 @@ $OutputCsv = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPS
 $insideResults = $OutputCsv.StartsWith($ResultsDir + '\', [System.StringComparison]::OrdinalIgnoreCase)
 $directlyInResults = [System.IO.Path]::GetDirectoryName($OutputCsv).Equals($ResultsDir, [System.StringComparison]::OrdinalIgnoreCase)
 if ($insideResults -and -not $directlyInResults) {
-    throw 'OutputCsv may sit directly in AutomaticEvaluation, but not in its subfolders: the raw data there is read-only.'
+    throw 'OutputCsv may sit directly in Evaluation\Automatic, but not in its subfolders: the raw data there is read-only.'
 }
 
 # ---------------------------------------------------------------------------------------------
@@ -246,7 +246,7 @@ foreach ($class in $Classes) {
 $unexpected = @(Get-ChildItem -LiteralPath $ResultsDir -Recurse -File |
     Where-Object { -not $knownPaths.Contains($_.FullName) -and $_.FullName -ne $OutputCsv })
 foreach ($file in $unexpected) {
-    $anomalies.Add(('file in AutomaticEvaluation does not match the naming pattern (not read): {0}' -f $file.FullName.Substring($ResultsDir.Length + 1)))
+    $anomalies.Add(('file in Evaluation\Automatic does not match the naming pattern (not read): {0}' -f $file.FullName.Substring($ResultsDir.Length + 1)))
 }
 
 # ---------------------------------------------------------------------------------------------
