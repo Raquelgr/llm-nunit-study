@@ -1,4 +1,4 @@
-# Consolidate-Results.ps1
+# Consolidate-AutomaticEvaluation.ps1
 
 Consolidates the raw outputs of the study (`dotnet build`, `dotnet test --collect:"XPlat Code Coverage"` and the reportgenerator text summary) into a single CSV. There is one row per set: 3 classes × 3 models × 3 sessions = 27 rows. It also prints a short report to the console.
 
@@ -7,7 +7,7 @@ Consolidates the raw outputs of the study (`dotnet build`, `dotnet test --collec
 From the repository root (`C:\llm-nunit-study`):
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Consolidate-Results.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Tools\Consolidate-AutomaticEvaluation.ps1
 ```
 
 `-ExecutionPolicy Bypass` applies only to that process; it does not change the machine's policy. Under PowerShell 7, use `pwsh` instead of `powershell`.
@@ -16,13 +16,13 @@ Optional parameters:
 
 | Parameter | Default | Description |
 |---|---|---|
-| `-ResultsDir` | `<repo root>\Results` | Root folder of the raw data. |
-| `-OutputCsv` | `<ResultsDir>\consolidated.csv` | Where to write the CSV. Allowed directly in `Results`, refused in its subfolders (see [Safety](#safety)). |
+| `-ResultsDir` | `<repo root>\AutomaticEvaluation` | Root folder of the raw data. |
+| `-OutputCsv` | `<ResultsDir>\consolidated.csv` | Where to write the CSV. Allowed directly in `AutomaticEvaluation`, refused in its subfolders (see [Safety](#safety)). |
 
 Example with a custom output path:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Consolidate-Results.ps1 -OutputCsv C:\temp\consolidated.csv
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Tools\Consolidate-AutomaticEvaluation.ps1 -OutputCsv C:\temp\consolidated.csv
 ```
 
 Requirements: Windows PowerShell 5.1 or PowerShell 7+. No modules or extra tools are needed.
@@ -30,12 +30,12 @@ Requirements: Windows PowerShell 5.1 or PowerShell 7+. No modules or extra tools
 ## Input
 
 ```
-Results\<Class>\<Model>\<Model>_<FirstSession|SecondSession|ThirdSession>_<build|test|coverage>.txt
+AutomaticEvaluation\<Class>\<Model>\<Model>_<FirstSession|SecondSession|ThirdSession>_<build|test|coverage>.txt
 ```
 
 - Classes: `Retry`, `FallbackTimeout`, `CircuitBreaker`
 - Models: `ChatGPT`, `Claude`, `Gemini`
-- Example: `Results\Retry\Claude\Claude_SecondSession_build.txt`
+- Example: `AutomaticEvaluation\Retry\Claude\Claude_SecondSession_build.txt`
 
 The `_build` and `_test` files are UTF-16 LE, as written by `>` in Windows PowerShell 5. The `_coverage` files are ASCII. Both encodings are read correctly.
 
@@ -51,7 +51,7 @@ Portuguese `dotnet` output is also recognized (`Compilação com êxito`, `Falha
 
 ## Output
 
-### `Results\consolidated.csv`
+### `AutomaticEvaluation\consolidated.csv`
 
 The file uses a `;` separator, UTF-8 with BOM, and a decimal comma (`87,5`), so it opens directly in Excel with a Brazilian locale.
 
@@ -92,11 +92,11 @@ Each of these adds a line to the anomaly report. Values that cannot be extracted
 - Unrecognized format, or a summary line that is missing or repeated.
 - Inconsistent numbers: `Passed + Failed + Skipped ≠ Total`, a compiled build with errors, or a failed build with `0 Error(s)`.
 - A coverage summary that merges several reports (`Parser: MultiReport ...`), or that does not cover exactly one class, the class under test. In either case the coverage number cannot be attributed to the set.
-- A file in `Results` whose name does not match the pattern (for example, a typo). The generated CSV is excluded from this check.
+- A file in `AutomaticEvaluation` whose name does not match the pattern (for example, a typo). The generated CSV is excluded from this check.
 
 ## Safety
 
-The script never modifies, moves or deletes the raw data. The only file it writes is the CSV. If `-OutputCsv` points inside a `Results\<Class>` subfolder, the script stops before writing anything, so a wrong path cannot overwrite a raw file.
+The script never modifies, moves or deletes the raw data. The only file it writes is the CSV. If `-OutputCsv` points inside a `AutomaticEvaluation\<Class>` subfolder, the script stops before writing anything, so a wrong path cannot overwrite a raw file.
 
 ## Known limitations
 

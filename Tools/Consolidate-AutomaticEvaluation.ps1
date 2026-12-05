@@ -4,8 +4,8 @@
 
 .DESCRIPTION
     Reads, without modifying, the files
-        Results\<Class>\<Model>\<Model>_<FirstSession|SecondSession|ThirdSession>_<build|test|coverage>.txt
-    and writes Results\consolidated.csv: one row per set (always 27), ';' separator, UTF-8 with BOM and
+        AutomaticEvaluation\<Class>\<Model>\<Model>_<FirstSession|SecondSession|ThirdSession>_<build|test|coverage>.txt
+    and writes AutomaticEvaluation\consolidated.csv: one row per set (always 27), ';' separator, UTF-8 with BOM and
     decimal comma, so it opens directly in Excel with a Brazilian locale. Then prints to the console:
         1. anomalies (missing or unparsed files), excluding the expected "no valid submission" case;
         2. the "no valid submission" sets;
@@ -20,14 +20,14 @@
     reads a .ps1 without a BOM as ANSI.
 
 .PARAMETER ResultsDir
-    Root folder of the raw data. Default: <repository root>\Results.
+    Root folder of the raw data. Default: <repository root>\AutomaticEvaluation.
 
 .PARAMETER OutputCsv
     Path of the generated CSV. Default: <ResultsDir>\consolidated.csv. It may sit directly in ResultsDir,
     but never in its <Class> subfolders, which hold the read-only raw data.
 
 .EXAMPLE
-    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Consolidate-Results.ps1
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\Tools\Consolidate-AutomaticEvaluation.ps1
 #>
 [CmdletBinding()]
 param(
@@ -86,10 +86,10 @@ $PtBr      = [System.Globalization.CultureInfo]::GetCultureInfo('pt-BR')
 # Paths
 # ---------------------------------------------------------------------------------------------
 $repoRoot = Split-Path -Parent $PSScriptRoot
-if (-not $ResultsDir) { $ResultsDir = Join-Path $repoRoot 'Results' }
+if (-not $ResultsDir) { $ResultsDir = Join-Path $repoRoot 'AutomaticEvaluation' }
 
 if (-not (Test-Path -LiteralPath $ResultsDir -PathType Container)) {
-    throw "Results folder not found: $ResultsDir"
+    throw "AutomaticEvaluation folder not found: $ResultsDir"
 }
 $ResultsDir = (Resolve-Path -LiteralPath $ResultsDir).ProviderPath.TrimEnd('\', '/')
 if (-not $OutputCsv) { $OutputCsv = Join-Path $ResultsDir 'consolidated.csv' }
@@ -98,7 +98,7 @@ $OutputCsv = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPS
 $insideResults = $OutputCsv.StartsWith($ResultsDir + '\', [System.StringComparison]::OrdinalIgnoreCase)
 $directlyInResults = [System.IO.Path]::GetDirectoryName($OutputCsv).Equals($ResultsDir, [System.StringComparison]::OrdinalIgnoreCase)
 if ($insideResults -and -not $directlyInResults) {
-    throw 'OutputCsv may sit directly in Results, but not in its subfolders: the raw data there is read-only.'
+    throw 'OutputCsv may sit directly in AutomaticEvaluation, but not in its subfolders: the raw data there is read-only.'
 }
 
 # ---------------------------------------------------------------------------------------------
@@ -195,10 +195,10 @@ foreach ($class in $Classes) {
             if ($files.Count -eq 0) {
                 $row.build_status = $StatusNoFile
                 if ($ExpectedNoSubmission -contains ('{0}|{1}|{2}' -f $class, $model, $session)) {
-                    $noSubmission.Add(('{0}: {1} - no files in Results; the model did not produce a test file (expected)' -f $label, $StatusNoFile))
+                    $noSubmission.Add(('{0}: {1} - no files in AutomaticEvaluation; the model did not produce a test file (expected)' -f $label, $StatusNoFile))
                 }
                 else {
-                    $noSubmission.Add(('{0}: {1} - no files in Results (NOT expected, see anomalies)' -f $label, $StatusNoFile))
+                    $noSubmission.Add(('{0}: {1} - no files in AutomaticEvaluation (NOT expected, see anomalies)' -f $label, $StatusNoFile))
                     $issues.Add('no files found; marked as "no valid submission", but this set is not in the list of expected cases')
                 }
             }
@@ -255,7 +255,7 @@ foreach ($class in $Classes) {
 $unexpected = @(Get-ChildItem -LiteralPath $ResultsDir -Recurse -File |
     Where-Object { -not $knownPaths.Contains($_.FullName) -and $_.FullName -ne $OutputCsv })
 foreach ($file in $unexpected) {
-    $anomalies.Add(('file in Results does not match the naming pattern (not read): {0}' -f $file.FullName.Substring($ResultsDir.Length + 1)))
+    $anomalies.Add(('file in AutomaticEvaluation does not match the naming pattern (not read): {0}' -f $file.FullName.Substring($ResultsDir.Length + 1)))
 }
 
 # ---------------------------------------------------------------------------------------------
