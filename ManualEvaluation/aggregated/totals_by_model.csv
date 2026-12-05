@@ -1,0 +1,14 @@
+class,model,n_suites,n_methods,n_methods_without_assertion
+Retry,ChatGPT,2,13,0
+Retry,Claude,3,41,0
+Retry,Gemini,3,15,0
+Retry,ALL,8,69,0
+FallbackTimeout,ChatGPT,3,17,0
+FallbackTimeout,Claude,3,36,0
+FallbackTimeout,Gemini,3,20,0
+FallbackTimeout,ALL,9,73,0
+CircuitBreaker,ChatGPT,3,24,0
+CircuitBreaker,Claude,3,38,0
+CircuitBreaker,Gemini,3,21,0
+CircuitBreaker,ALL,9,83,0
+ALL,ALL,26,225,0

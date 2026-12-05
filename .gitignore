@@ -6,3 +6,6 @@
 .idea/
 *.DotSettings.user
 *.user
+
+# Python
+__pycache__/

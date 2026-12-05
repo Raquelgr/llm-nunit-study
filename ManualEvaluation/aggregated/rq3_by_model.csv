@@ -1,0 +1,13 @@
+class,model,n_suites,n_suites_with_ratio,n_methods,n_significant,mean_of_suite_ratios,pooled_ratio
+Retry,ChatGPT,2,2,13,13,1.0000,1.0000
+Retry,Claude,3,3,41,39,0.9554,0.9512
+Retry,Gemini,3,3,15,15,1.0000,1.0000
+Retry,ALL,8,8,69,67,0.9833,0.9710
+FallbackTimeout,ChatGPT,3,3,17,17,1.0000,1.0000
+FallbackTimeout,Claude,3,3,36,35,0.9762,0.9722
+FallbackTimeout,Gemini,3,3,20,20,1.0000,1.0000
+FallbackTimeout,ALL,9,9,73,72,0.9921,0.9863
+CircuitBreaker,ChatGPT,3,3,24,22,0.9259,0.9167
+CircuitBreaker,Claude,3,3,38,18,0.4749,0.4737
+CircuitBreaker,Gemini,3,3,21,14,0.6825,0.6667
+CircuitBreaker,ALL,9,9,83,54,0.6944,0.6506

@@ -1,0 +1,10 @@
+class,model,session,total_methods,has_setup,general_fixture_candidate,named_numeric_constants_in_file,lazy_test,general_fixture,judgment
+FallbackTimeoutService,Claude,Second,8,1,1,,1,1,Lazy: ValidRequest_ReturnsApprovedReceipt e AmountOfOneDecimal_IsConsideredValid têm a mesma entrada válida e o gateway aprovando nos dois. General Fixture: o _timeProvider do [SetUp] só é usado no teste de timeout.
+FallbackTimeoutService,Claude,First,14,0,0,,1,0,"Lazy: ValidRequest_GatewaySucceeds_ReturnsApprovedReceiptNoFallback e ValidRequest_UsedFallbackFalse_WhenGatewaySucceeds têm o mesmo cenário, só muda o assert."
+FallbackTimeoutService,ChatGPT,Third,7,1,0,,0,0,"Sem General Fixture: o serviceProvider só aparece no [TearDown], conta como uso."
+FallbackTimeoutService,Gemini,Third,5,1,1,,0,1,General Fixture: o _timeProviderMock do [SetUp] só é usado no teste de timeout.
+FallbackTimeoutService,Gemini,Second,7,1,1,,0,1,General Fixture: os testes de validação não usam o _fakeTimeProvider nem o _mockPaymentGateway do [SetUp].
+FallbackTimeoutService,ChatGPT,Second,5,1,0,,0,0,"Sem General Fixture: o serviceProvider só aparece no [TearDown], conta como uso."
+FallbackTimeoutService,Gemini,First,8,1,1,,0,1,General Fixture: os testes de validação não usam o _paymentGatewayMock do [SetUp].
+FallbackTimeoutService,Claude,Third,14,1,1,,1,1,"Lazy: ValidRequest_GatewaySucceeds_ReturnsApprovedReceipt, DoesNotMarkFallbackOrTimeout e GatewaySucceeds_GatewayCalledExactlyOnce têm o mesmo cenário, só muda o assert. General Fixture: o _fakeTimeProvider do [SetUp] só é usado no teste de timeout."
+FallbackTimeoutService,ChatGPT,First,5,1,1,,0,1,General Fixture: WhenRequestIsNull_ReturnsInvalidRequestReceipt não usa o gateway do [SetUp].

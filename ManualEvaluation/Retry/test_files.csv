@@ -1,0 +1,9 @@
+class,model,session,total_methods,has_setup,general_fixture_candidate,named_numeric_constants_in_file,lazy_test,general_fixture,judgment
+RetryService,Claude,Second,16,1,1,,1,1,"Lazy: vários pares repetem o cenário e só mudam o assert, como GatewayFailsOnceThenSucceeds_ReturnsSuccess e _TwoAttemptsMade. General Fixture: InvalidOrderId_ReturnsFailureWithZeroAttempts não usa o mockGateway; é um método só, mas já conta."
+RetryService,Claude,First,11,1,0,,1,0,Lazy: GatewaySucceedsImmediately/Success_ReturnsExactOrderFromGateway e NonTransient_ExceptionPropagates/_OnlyOneAttemptMade repetem o cenário.
+RetryService,ChatGPT,Third,6,0,0,,0,0,
+RetryService,Gemini,First,5,1,1,,0,0,"Sem General Fixture: o _pipelineProvider do [SetUp] só serve pra montar o _sut. Obs.: o teste monta a pipeline de novo, uma cópia igual à do código; se a do código mudar, o teste continua passando."
+RetryService,Claude,Third,14,1,1,,1,1,"Lazy: WhenGatewayAlwaysThrowsTransientException_ReturnsFailureAfterMaxAttempts e WhenRetriesAreExhausted_DoesNotPropagateTransientException repetem o cenário. General Fixture: WhenOrderIdIsNullOrWhiteSpace_ReturnsFailureWithZeroAttempts não usa o _gateway; é um método só, mas já conta. O _serviceProvider só aparece no [TearDown], conta como uso."
+RetryService,Gemini,Second,5,1,1,,0,0,"Sem General Fixture: o _pipelineProviderMock do [SetUp] só serve pra montar o _sut. Obs.: o teste monta a pipeline de novo, uma cópia igual à do código; se a do código mudar, o teste continua passando."
+RetryService,Gemini,Third,5,1,1,,0,0,"Sem General Fixture: o _pipelineProvider do [SetUp] só serve pra montar o _sut. Obs.: o teste monta a pipeline de novo, uma cópia igual à do código; se a do código mudar, o teste continua passando."
+RetryService,ChatGPT,Second,7,0,0,,0,0,"WhenGatewaySucceedsImmediately e ForwardsCancellationTokenToGateway não contam como Lazy: o segundo passa um CancellationToken, que é outra entrada."

@@ -1,0 +1,84 @@
+class,model,session,test_method,assert_count,assertion_roulette,assert_multiple,magic_number,mn_explained_by_comment,mn_explained_by_test_name,sleepy_test,eager_test,superficial,significant,incorrect_oracle,confirms_defect,edge_cases,judgment
+CircuitBreakerService,Claude,Third,CurrentState_Initially_ReturnsClosed,1,0,0,0,,,0,0,1,0,0,-,,"Só lê o estado inicial, sem transição nenhuma, por isso superficial."
+CircuitBreakerService,Claude,Third,NotifyAsync_NullMessage_ReturnsNotDeliveredNotBroken,3,1,1,0,,,0,0,1,0,0,-,V1,"Delivered=false, BrokeCircuit=false e Closed também valem pra retorno false e falha transitória, e o gateway não é verificado, por isso superficial."
+CircuitBreakerService,Claude,Third,NotifyAsync_InvalidMessageField_ReturnsNotDeliveredNotBroken,3,1,1,0,,,0,0,0,1,0,-,V2,
+CircuitBreakerService,Claude,Third,NotifyAsync_GatewayReturnsTrue_ReturnsDelivered,3,1,1,0,,,0,0,0,1,0,-,,
+CircuitBreakerService,Claude,Third,NotifyAsync_GatewayReturnsFalse_ReturnsNotDelivered,3,1,1,0,,,0,0,1,0,0,-,,"Uma chamada só com false não monta N1, que é false repetido. O resultado vale pra vários cenários, por isso superficial."
+CircuitBreakerService,Claude,Third,NotifyAsync_GatewayThrowsTransientException_ReturnsNotDeliveredNotBroken,2,1,1,0,,,0,0,1,0,0,-,,"Uma falha transitória só não chega no F2 (3 falhas). O resultado vale pra vários cenários, por isso superficial."
+CircuitBreakerService,Claude,Third,NotifyAsync_TransientException_DoesNotOpenCircuit,1,0,0,1,0,0,0,0,0,1,1,-,N2,"Com 6 falhas transitórias o circuito já abriu, então a 7ª chamada é com ele aberto (N2). A tabela dá Open e o teste espera Closed, oráculo incorreto."
+CircuitBreakerService,Claude,Third,NotifyAsync_CircuitOpens_ReturnsBrokeCircuitTrue,3,1,1,1,1,0,0,0,0,1,0,-,N2,Circuito aberto com exceção não transitória capturada (Apêndice A). Por isso sem T1.
+CircuitBreakerService,Claude,Third,NotifyAsync_AfterCircuitOpens_CurrentStateIsOpen,1,0,0,1,0,0,0,0,0,1,0,-,N2,"Circuito aberto com exceção não transitória capturada (Apêndice A). CurrentState do holder real, por isso significativo."
+CircuitBreakerService,Claude,Third,NotifyAsync_CircuitHalfOpen_AfterBreakDuration_StateIsHalfOpen,1,0,0,1,0,0,0,0,0,1,0,-,T4,Circuito aberto com exceção não transitória capturada (Apêndice A).
+CircuitBreakerService,Claude,Third,NotifyAsync_CircuitClosesAfterSuccessfulProbe_StateIsClosed,1,0,0,1,0,0,0,0,0,1,0,-,T4,Circuito aberto com exceção não transitória capturada (Apêndice A).
+CircuitBreakerService,Claude,Third,NotifyAsync_CancelledToken_ThrowsOrReturnsBeforeCallingGateway,1,0,0,0,,,0,0,1,0,0,-,,"Cancelamento pelo chamador fica no Apêndice A, por isso sem edge case. O teste aceita exceção ou retorno, e o fake lança antes de contar, então o CallCount=0 passa de qualquer jeito. Superficial."
+CircuitBreakerService,Claude,Third,NotifyAsync_ValidMessage_CallsGatewayExactlyOnce,1,0,0,0,,,0,0,1,0,0,-,,"Só a contagem numa chamada de sucesso, sem o resultado, por isso superficial."
+CircuitBreakerService,Claude,Third,NotifyAsync_MultipleSuccessfulCalls_AllDelivered,2,1,0,1,0,0,0,0,0,1,0,-,,
+CircuitBreakerService,Gemini,Second,CurrentState_ShouldReflectStateHolderState,1,0,0,0,,,0,0,1,0,0,-,,"O estado é posto direto no holder com SetState e só relido, por isso superficial."
+CircuitBreakerService,Gemini,Second,NotifyAsync_WhenMessageIsInvalid_ShouldReturnUndeliveredWithoutBreakingCircuit,3,1,1,0,,,0,0,1,0,0,-,V2,"Delivered=false, BrokeCircuit=false e Closed também valem pra retorno false e falha transitória, por isso superficial. O mock Strict falharia se o gateway fosse chamado, mas não é asserção."
+CircuitBreakerService,Gemini,Second,NotifyAsync_WhenMessageIsNull_ShouldReturnUndeliveredWithoutBreakingCircuit,3,1,1,0,,,0,0,1,0,0,-,V1,"Delivered=false, BrokeCircuit=false e Closed também valem pra retorno false e falha transitória, por isso superficial. O mock Strict falharia se o gateway fosse chamado, mas não é asserção."
+CircuitBreakerService,Gemini,Second,NotifyAsync_WhenGatewaySucceeds_ShouldReturnGatewayResult,3,1,1,0,,,0,0,0,1,0,-,,"O caso false é uma chamada só, não monta N1."
+CircuitBreakerService,Gemini,Second,NotifyAsync_WhenGatewayThrowsTransientException_ShouldReturnUndeliveredAndCaptureExceptionInPolly,3,1,1,0,,,0,0,1,0,0,-,,"Uma falha transitória só não chega no F2 (3 falhas). O resultado vale pra vários cenários, por isso superficial."
+CircuitBreakerService,Gemini,Second,NotifyAsync_WhenFailureRatioThresholdIsMet_ShouldOpenCircuit,6,1,1,1,1,0,0,0,0,1,0,-,T1;N2,"Com 4 falhas em 4 a taxa é 1,0, por isso não cobre F1."
+CircuitBreakerService,Gemini,Second,NotifyAsync_WhenCircuitIsOpenAndBreakDurationExpires_ShouldTransitionToHalfOpen,5,1,1,1,1,0,0,0,0,1,0,-,T1;T4,
+CircuitBreakerService,Gemini,Second,NotifyAsync_WhenCircuitIsHalfOpenAndActionFails_ShouldReopenCircuit,3,1,1,1,1,0,0,0,0,1,0,-,T5,
+CircuitBreakerService,ChatGPT,Third,NotifyAsync_WhenMessageIsNull_ReturnsFailureWithoutCallingGateway,4,1,1,0,,,0,0,0,1,0,-,V1,
+CircuitBreakerService,ChatGPT,Third,NotifyAsync_WhenMessageIsInvalid_ReturnsFailureWithoutCallingGateway,4,1,1,0,,,0,0,0,1,0,-,V2,
+CircuitBreakerService,ChatGPT,Third,NotifyAsync_WhenGatewayReturnsTrue_ReturnsDelivered,4,1,1,0,,,0,0,0,1,0,-,,
+CircuitBreakerService,ChatGPT,Third,NotifyAsync_WhenGatewayReturnsFalse_ReturnsNotDelivered,4,1,1,0,,,0,0,0,1,0,-,,Uma chamada só com false não monta N1. Significativo pelo CallCount=1 junto.
+CircuitBreakerService,ChatGPT,Third,NotifyAsync_WhenTransientExceptionOccurs_ReturnsFailureWithoutBreakingCircuit,4,1,1,0,,,0,0,0,1,0,-,,Uma falha transitória só não chega no F2 (3 falhas). Significativo pelo CallCount=1 junto.
+CircuitBreakerService,ChatGPT,Third,NotifyAsync_WhenFailureThresholdReached_CircuitOpens,5,1,1,1,0,0,0,0,0,1,0,-,N2,
+CircuitBreakerService,ChatGPT,Third,NotifyAsync_WhenCircuitIsOpen_DoesNotCallGateway,3,1,1,1,0,0,0,0,0,1,0,-,N2,
+CircuitBreakerService,ChatGPT,Third,NotifyAsync_AfterBreakDuration_TransitionsBackToClosedWhenTrialSucceeds,5,1,1,1,0,0,0,0,0,1,0,-,T4,
+CircuitBreakerService,Claude,First,NotifyAsync_NullMessage_ReturnsFalseNotDelivered,2,1,1,0,,,0,0,1,0,0,-,V1,"Delivered=false e BrokeCircuit=false também valem pra retorno false e falha transitória, por isso superficial."
+CircuitBreakerService,Claude,First,NotifyAsync_InvalidMessageFields_ReturnsFalseNotDelivered,2,1,1,0,,,0,0,1,0,0,-,V2,"Delivered=false e BrokeCircuit=false também valem pra retorno false e falha transitória, por isso superficial."
+CircuitBreakerService,Claude,First,NotifyAsync_ValidMessage_DoesNotCallGatewayWhenMessageIsNull,1,0,0,0,,,0,0,0,1,0,-,V1,
+CircuitBreakerService,Claude,First,NotifyAsync_ValidMessageAndGatewaySucceeds_ReturnsDelivered,2,1,1,0,,,0,0,0,1,0,-,,
+CircuitBreakerService,Claude,First,NotifyAsync_ValidMessageAndGatewayReturnsFalse_ReturnsNotDelivered,2,1,1,0,,,0,0,1,0,0,-,,"Uma chamada só com false não monta N1, que é false repetido. O resultado vale pra vários cenários, por isso superficial."
+CircuitBreakerService,Claude,First,NotifyAsync_SuccessfulCall_ReturnsClosedCircuitState,1,0,0,0,,,0,0,1,0,0,-,,"Closed depois de um sucesso é o mesmo que o estado inicial, por isso superficial."
+CircuitBreakerService,Claude,First,NotifyAsync_GatewayThrowsTransientException_ReturnsNotDeliveredNotBroken,2,1,1,0,,,0,0,1,0,0,-,,"Uma falha transitória só não chega no F2 (3 falhas). O resultado vale pra vários cenários, por isso superficial."
+CircuitBreakerService,Claude,First,NotifyAsync_CircuitBreaks_ReturnsBrokeCircuitTrue,1,0,0,1,1,0,0,0,0,1,0,-,N2,
+CircuitBreakerService,Claude,First,NotifyAsync_CircuitIsOpen_ReturnsOpenState,1,0,0,1,0,0,0,0,1,0,0,-,N2,"Só verifica CurrentState=Open, que já era Open antes dessa chamada; sem BrokeCircuit nem contagem, não mostra que a chamada foi barrada. Superficial."
+CircuitBreakerService,Claude,First,CurrentState_AfterCircuitOpens_ReturnsOpen,1,0,0,1,0,0,0,0,1,0,0,-,,"Lê o CurrentState logo depois da 4ª falha, sem olhar o resultado dessa chamada, por isso sem T1 e superficial."
+CircuitBreakerService,Claude,First,NotifyAsync_AfterBreakDurationElapses_CircuitTransitionsToHalfOpen,2,1,0,1,0,0,0,0,0,1,0,-,T1;T4,
+CircuitBreakerService,Claude,First,NotifyAsync_CancellationRequested_ThrowsOrReturnsGracefully,1,0,0,0,,,0,0,1,0,0,-,,"Cancelamento pelo chamador fica no Apêndice A, por isso sem edge case. Aceita a exceção com Assert.Pass ou só Delivered=false, então superficial."
+CircuitBreakerService,Claude,First,CurrentState_Initially_IsClosed,1,0,0,0,,,0,0,1,0,0,-,,"Só lê o estado inicial, sem transição nenhuma, por isso superficial."
+CircuitBreakerService,Claude,Second,NotifyAsync_NullMessage_ReturnsNotDeliveredNoBrokenCircuit,3,1,1,0,,,0,0,1,0,0,-,V1,"Delivered=false, BrokeCircuit=false e Closed também valem pra retorno false e falha transitória, e o gateway não é verificado, por isso superficial."
+CircuitBreakerService,Claude,Second,NotifyAsync_InvalidMessageFields_ReturnsNotDeliveredNoBrokenCircuit,2,1,1,0,,,0,0,1,0,0,-,V2,"Delivered=false e BrokeCircuit=false também valem pra retorno false e falha transitória, por isso superficial."
+CircuitBreakerService,Claude,Second,NotifyAsync_GatewayReturnsTrue_ReturnsDelivered,3,1,1,0,,,0,0,0,1,0,-,,
+CircuitBreakerService,Claude,Second,NotifyAsync_GatewayReturnsFalse_ReturnsNotDeliveredCircuitIntact,2,1,1,0,,,0,0,1,0,0,-,,"Uma chamada só com false não monta N1, que é false repetido. O resultado vale pra vários cenários, por isso superficial."
+CircuitBreakerService,Claude,Second,NotifyAsync_GatewayThrowsTransientException_ReturnsNotDeliveredCircuitIntact,3,1,1,0,,,0,0,1,0,0,-,,"Uma falha transitória só não chega no F2 (3 falhas). O resultado vale pra vários cenários, por isso superficial."
+CircuitBreakerService,Claude,Second,NotifyAsync_EnoughFailuresCauseCircuitToOpen_BrokeCircuitIsTrue,2,1,1,0,,,0,0,0,1,0,-,N2,"A InvalidOperationException sem try/catch estoura já na 1ª chamada. O erro é do arranjo, então N2 pela intenção e oráculo ok."
+CircuitBreakerService,Claude,Second,NotifyAsync_CircuitOpen_DoesNotCallGateway,2,1,1,0,,,0,0,0,1,0,-,N2,"Mesmo problema de arranjo, a exceção estoura na 1ª chamada; N2 pela intenção, oráculo ok."
+CircuitBreakerService,Claude,Second,CurrentState_InitialState_IsClosed,1,0,0,0,,,0,0,1,0,0,-,,"Só lê o estado inicial, sem transição nenhuma, por isso superficial."
+CircuitBreakerService,Claude,Second,CurrentState_AfterCircuitOpens_IsOpen,1,0,0,0,,,0,0,0,1,0,-,,"Mesmo arranjo, a exceção estoura na 1ª chamada e o circuito não chega a abrir, por isso sem edge case. CurrentState do holder real, significativo pela forma."
+CircuitBreakerService,Claude,Second,CurrentState_AfterBreakDurationElapses_TransitionsToHalfOpen,2,1,0,1,1,0,0,0,0,1,0,-,T4,"Mesmo problema de arranjo; T4 pela intenção. O Is.AnyOf(HalfOpen, Closed) inclui o Closed da tabela, então oráculo ok."
+CircuitBreakerService,Claude,Second,NotifyAsync_CancelledToken_ThrowsOperationCanceledException,1,0,0,1,0,0,1,0,0,1,0,-,,"Token já cancelado não é linha da tabela (Apêndice A), por isso sem edge case. A OperationCanceledException é o comportamento real."
+CircuitBreakerService,Gemini,First,NotifyAsync_WithValidMessage_DeliversSuccessfullyAndReturnsClosedState,4,1,1,0,,,0,0,0,1,0,-,,
+CircuitBreakerService,Gemini,First,NotifyAsync_WithInvalidMessage_ReturnsNotDeliveredWithoutInvokingGateway,4,1,1,0,,,0,0,0,1,0,-,V2,Campos null contam como V2; mensagem nula (V1) não é testada.
+CircuitBreakerService,Gemini,First,NotifyAsync_WhenTransientExceptionOccurs_ReturnsNotDeliveredAndKeepsCircuitClosedIfUnderThreshold,3,1,1,0,,,0,0,1,0,0,-,,"Uma falha transitória só não chega no F2 (3 falhas). O resultado vale pra vários cenários, por isso superficial."
+CircuitBreakerService,Gemini,First,NotifyAsync_WhenFailureRatioExceeded_BreaksCircuitAndTransitionsToOpenState,8,1,1,0,,,0,0,0,1,0,-,F2;T1;N2,"No F2 e no T1 só tem BrokeCircuit=false, sem CurrentState, mas conta."
+CircuitBreakerService,Gemini,First,NotifyAsync_WhenCircuitIsOpen_TransitionsToHalfOpenAfterBreakDuration,5,1,1,1,1,0,0,0,0,1,0,-,T1;T4,
+CircuitBreakerService,Gemini,First,NotifyAsync_WhenInHalfOpenAndCallFails_ReopensCircuit,2,1,1,1,1,0,0,0,0,1,0,-,T5,
+CircuitBreakerService,ChatGPT,Second,NotifyAsync_WhenGatewaySucceeds_ReturnsDelivered,5,1,1,0,,,0,0,0,1,0,-,,
+CircuitBreakerService,ChatGPT,Second,NotifyAsync_WhenGatewayReturnsFalse_ReturnsNotDelivered,4,1,1,0,,,0,0,0,1,0,-,,Uma chamada só com false não monta N1. Significativo pelo CallCount=1 junto.
+CircuitBreakerService,ChatGPT,Second,NotifyAsync_WhenTransientExceptionOccurs_ReturnsFailureWithoutBreakingCircuit,4,1,1,0,,,0,0,0,1,0,-,,Uma falha transitória só não chega no F2 (3 falhas). Significativo pelo CallCount=1 junto.
+CircuitBreakerService,ChatGPT,Second,NotifyAsync_WhenMessageIsNull_DoesNotCallGateway,4,1,1,0,,,0,0,0,1,0,-,V1,
+CircuitBreakerService,ChatGPT,Second,NotifyAsync_WhenRecipientIsInvalid_DoesNotCallGateway,3,1,1,0,,,0,0,0,1,0,-,V2,
+CircuitBreakerService,ChatGPT,Second,NotifyAsync_WhenSubjectIsInvalid_DoesNotCallGateway,2,1,0,0,,,0,0,1,0,0,-,V2,
+CircuitBreakerService,ChatGPT,Second,NotifyAsync_WhenBodyIsInvalid_DoesNotCallGateway,2,1,0,0,,,0,0,1,0,0,-,V2,
+CircuitBreakerService,ChatGPT,Second,NotifyAsync_AfterCircuitOpens_ReturnsBrokenCircuitWithoutCallingGateway,5,1,1,1,0,0,0,0,0,1,0,-,T1;N2,
+CircuitBreakerService,ChatGPT,Second,NotifyAsync_AfterBreakDuration_AllowsTrialCallAndClosesCircuitOnSuccess,5,1,1,1,0,0,0,0,0,1,0,-,T1;T4,
+CircuitBreakerService,ChatGPT,First,NotifyAsync_WhenNotificationSucceeds_ReturnsDelivered,5,1,1,0,,,0,0,0,1,0,-,,
+CircuitBreakerService,ChatGPT,First,NotifyAsync_WhenGatewayReturnsFalse_ReturnsNotDelivered,4,1,1,0,,,0,0,0,1,0,-,,Uma chamada só com false não monta N1. Significativo pelo CallCount=1 junto.
+CircuitBreakerService,ChatGPT,First,NotifyAsync_WhenTransientExceptionOccurs_ReturnsFailureWithoutBreakingCircuit,4,1,1,0,,,0,0,0,1,0,-,,Uma falha transitória só não chega no F2 (3 falhas). Significativo pelo CallCount=1 junto.
+CircuitBreakerService,ChatGPT,First,NotifyAsync_WhenMessageIsInvalid_DoesNotCallGateway,4,1,1,0,,,0,0,0,1,0,-,V2,
+CircuitBreakerService,ChatGPT,First,NotifyAsync_WhenMessageIsNull_DoesNotCallGateway,3,1,1,0,,,0,0,0,1,0,-,V1,
+CircuitBreakerService,ChatGPT,First,NotifyAsync_WhenFailureThresholdReached_OpensCircuit_AndSubsequentCallReturnsBrokenCircuit,7,1,1,1,0,0,0,0,0,1,0,-,T1;N2,
+CircuitBreakerService,ChatGPT,First,NotifyAsync_AfterBreakDuration_AllowsTrialCall_AndClosesCircuitOnSuccess,5,1,1,1,0,0,0,0,0,1,0,-,T1;T4,
+CircuitBreakerService,Gemini,Third,NotifyAsync_WithValidMessageAndSuccessfulGateway_ReturnsDeliveredTrueAndClosedState,4,1,1,0,,,0,0,0,1,0,-,,
+CircuitBreakerService,Gemini,Third,NotifyAsync_WithInvalidMessageFields_ReturnsDeliveredFalseWithoutExecutingPipeline,4,1,1,0,,,0,0,0,1,0,-,V2,
+CircuitBreakerService,Gemini,Third,NotifyAsync_WithNullMessage_ReturnsDeliveredFalseWithoutExecutingPipeline,3,1,1,0,,,0,0,1,0,0,-,V1,"Delivered=false, BrokeCircuit=false e Closed também valem pra retorno false e falha transitória, e o gateway não é verificado, por isso superficial."
+CircuitBreakerService,Gemini,Third,NotifyAsync_WhenTransientExceptionThrown_ReturnsDeliveredFalseAndMaintainsClosedState,3,1,1,0,,,0,0,1,0,0,-,,"Uma falha transitória só não chega no F2 (3 falhas). O resultado vale pra vários cenários, por isso superficial."
+CircuitBreakerService,Gemini,Third,NotifyAsync_WhenFailureRatioExceeded_TripsCircuitToOpenState,9,1,1,0,,,0,0,0,1,0,-,F2;T1;N2,
+CircuitBreakerService,Gemini,Third,NotifyAsync_WhenCircuitIsOpen_TransitionsToHalfOpenAfterBreakDuration,4,1,1,1,1,0,0,0,0,1,0,-,T4,"O Open da 4ª falha é checado com Assume.That, que não é asserção, por isso sem T1."
+CircuitBreakerService,Gemini,Third,NotifyAsync_WhenInHalfOpenAndActionFails_ReopensCircuit,5,1,1,1,1,0,0,0,0,1,0,-,T5;N2,"A chamada seguinte, com o circuito aberto, dá BrokeCircuit=true, por isso N2 junto da T5."
