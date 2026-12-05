@@ -6,12 +6,8 @@
     Reads, without modifying, the files
         AutomaticEvaluation\<Class>\<Model>\<Model>_<FirstSession|SecondSession|ThirdSession>_<build|test|coverage>.txt
     and writes AutomaticEvaluation\consolidated.csv: one row per set (always 27), ';' separator, UTF-8 with BOM and
-    decimal comma, so it opens directly in Excel with a Brazilian locale. Then prints to the console:
-        1. anomalies (missing or unparsed files), excluding the expected "no valid submission" case;
-        2. the "no valid submission" sets;
-        3. compilation rate by model, by class and overall: (a) over all sets and
-           (b) excluding "no valid submission" sets;
-        4. mean line and branch coverage by model and by class, over compiled sets only.
+    decimal comma, so it opens directly in Excel with a Brazilian locale. The console shows only the path of
+    the CSV and, if there are any, the anomalies (missing or unparsed files) as warnings.
 
     N/A rules: tests and coverage are N/A whenever the status is not "compiled"; any value that
     cannot be extracted is also N/A and is listed as an anomaly. 0 is never used in place of N/A.
@@ -166,7 +162,6 @@ function Read-CoverageSummary([string]$Path, [string]$Class, $Row, $Issues) {
 }
 
 $anomalies    = New-Object 'System.Collections.Generic.List[string]'
-$noSubmission = New-Object 'System.Collections.Generic.List[string]'
 $rows         = New-Object 'System.Collections.Generic.List[object]'
 $knownPaths   = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
 
@@ -194,11 +189,7 @@ foreach ($class in $Classes) {
 
             if ($files.Count -eq 0) {
                 $row.build_status = $StatusNoFile
-                if ($ExpectedNoSubmission -contains ('{0}|{1}|{2}' -f $class, $model, $session)) {
-                    $noSubmission.Add(('{0}: {1} - no files in AutomaticEvaluation; the model did not produce a test file (expected)' -f $label, $StatusNoFile))
-                }
-                else {
-                    $noSubmission.Add(('{0}: {1} - no files in AutomaticEvaluation (NOT expected, see anomalies)' -f $label, $StatusNoFile))
+                if ($ExpectedNoSubmission -notcontains ('{0}|{1}|{2}' -f $class, $model, $session)) {
                     $issues.Add('no files found; marked as "no valid submission", but this set is not in the list of expected cases')
                 }
             }
@@ -277,66 +268,7 @@ foreach ($r in $rows) {
 [System.IO.File]::WriteAllLines($OutputCsv, $csvLines.ToArray(), (New-Object System.Text.UTF8Encoding $true))
 
 # ---------------------------------------------------------------------------------------------
-# Console report
+# Console: only the CSV path and, if any, the anomalies
 # ---------------------------------------------------------------------------------------------
-function Write-Section([string]$Title) {
-    Write-Host ''
-    $line = ('== {0} ' -f $Title).PadRight(96, '=')
-    Write-Host $line
-}
-
-function Format-Percent([int]$Part, [int]$Whole) {
-    if ($Whole -eq 0) { return $NA }
-    return (100.0 * $Part / $Whole).ToString('0.0', $Invariant) + '%'
-}
-
-function Format-Mean([object[]]$Values) {
-    if ($Values.Count -eq 0) { return $NA }
-    return ($Values | Measure-Object -Average).Average.ToString('0.00', $Invariant) + '%'
-}
-
-function Write-RateLine([string]$Label, [object[]]$Set) {
-    $all       = $Set.Count
-    $compiled  = @($Set | Where-Object { $_.build_status -eq $StatusCompiled }).Count
-    $submitted = @($Set | Where-Object { $_.build_status -ne $StatusNoFile }).Count
-    Write-Host ('    {0,-16}(a) {1,2}/{2,-2} = {3,6}     (b) {1,2}/{4,-2} = {5,6}' -f $Label, $compiled, $all, (Format-Percent $compiled $all), $submitted, (Format-Percent $compiled $submitted))
-}
-
-function Write-RateBlock([string]$Title, [string]$Property, [string[]]$Keys) {
-    Write-Host "  $Title"
-    foreach ($key in $Keys) { Write-RateLine $key @($rows | Where-Object { $_.$Property -eq $key }) }
-}
-
-function Write-CoverageBlock([string]$Title, [string]$Property, [string[]]$Keys) {
-    Write-Host "  $Title"
-    foreach ($key in $Keys) {
-        $compiled = @($rows | Where-Object { $_.$Property -eq $key -and $_.build_status -eq $StatusCompiled })
-        $line     = @($compiled | Where-Object { $_.line_coverage -is [double] } | ForEach-Object { $_.line_coverage })
-        $branch   = @($compiled | Where-Object { $_.branch_coverage -is [double] } | ForEach-Object { $_.branch_coverage })
-        Write-Host ('    {0,-16}line: {1,8} (n={2})     branch: {3,8} (n={4})     [compiled: {5}]' -f $key, (Format-Mean $line), $line.Count, (Format-Mean $branch), $branch.Count, $compiled.Count)
-    }
-}
-
 Write-Host ('CSV written: {0} ({1} data rows + header)' -f $OutputCsv, $rows.Count)
-
-Write-Section '1) Anomalies (missing or unparsed files)'
-if ($anomalies.Count -eq 0) { Write-Host '  No anomalies.' }
-else { foreach ($anomaly in $anomalies) { Write-Host "  - $anomaly" } }
-
-Write-Section ('2) Sets with "{0}"' -f $StatusNoFile)
-if ($noSubmission.Count -eq 0) { Write-Host '  None.' }
-else { foreach ($entry in $noSubmission) { Write-Host "  - $entry" } }
-
-Write-Section '3) Compilation rate'
-Write-Host ('  (a) compiled / all sets ("{0}" counts as a failure)' -f $StatusNoFile)
-Write-Host ('  (b) compiled / submitted sets ("{0}" excluded)' -f $StatusNoFile)
-Write-RateBlock 'By model' 'model' $Models
-Write-RateBlock 'By class' 'class' $Classes
-Write-Host '  Overall'
-# ToArray() instead of @($rows): in Windows PowerShell 5.1, @() over a List[object] throws "Argument types do not match".
-Write-RateLine 'All' $rows.ToArray()
-
-Write-Section '4) Mean coverage (compiled sets only)'
-Write-Host '  n = number of sets included in the mean'
-Write-CoverageBlock 'By model' 'model' $Models
-Write-CoverageBlock 'By class' 'class' $Classes
+foreach ($anomaly in $anomalies) { Write-Warning $anomaly }

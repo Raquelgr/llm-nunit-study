@@ -1,6 +1,6 @@
 # Consolidate-AutomaticEvaluation.ps1
 
-Consolidates the raw outputs of the study (`dotnet build`, `dotnet test --collect:"XPlat Code Coverage"` and the reportgenerator text summary) into a single CSV. There is one row per set: 3 classes × 3 models × 3 sessions = 27 rows. It also prints a short report to the console.
+Consolidates the raw outputs of the study (`dotnet build`, `dotnet test --collect:"XPlat Code Coverage"` and the reportgenerator text summary) into a single CSV. There is one row per set: 3 classes × 3 models × 3 sessions = 27 rows. The CSV is the only output.
 
 ## How to run
 
@@ -73,18 +73,13 @@ Status and N/A rules:
 - `0` is never used in place of `N/A`. Any value that cannot be extracted is `N/A` and is listed as an anomaly.
 - `build_error_count` comes from the summary line, not from counting `error` lines, because `dotnet` prints each diagnostic twice.
 
-### Console report
+### Console
 
-1. **Anomalies**: missing or unparsed files. The expected "no valid submission" case is not listed here.
-2. **Sets with "no valid submission"**.
-3. **Compilation rate** by model, by class and overall:
-   - (a) `compiled / all sets`, where "no valid submission" counts as a failure.
-   - (b) `compiled / submitted sets`, where "no valid submission" is excluded.
-4. **Mean line and branch coverage** by model and by class, over compiled sets only. Each mean shows how many sets were included (`n`).
+The console shows only the path of the CSV and, if there are any, the anomalies as warnings (see below). With no anomalies, it prints a single line.
 
 ## Anomaly checks
 
-Each of these adds a line to the anomaly report. Values that cannot be extracted, or cannot be attributed to the set, are left as `N/A`. Inconsistent numbers are kept as extracted but still flagged.
+Each of these is printed as a warning. Values that cannot be extracted, or cannot be attributed to the set, are left as `N/A`. Inconsistent numbers are kept as extracted but still flagged.
 
 - A set with no files that is not in the list of expected cases (`$ExpectedNoSubmission` in the script).
 - `_build` is missing while `_test` or `_coverage` exist.
@@ -107,6 +102,6 @@ The script never modifies, moves or deletes the raw data. The only file it write
 
 This script and this README were written with the help of an AI assistant: **Claude Opus 5.5 (Anthropic), used through Claude Code**.
 
-- The author defined the requirements: input layout, CSV fields, status and N/A rules, and the contents of the report.
+- The author defined the requirements: input layout, CSV fields, and status and N/A rules.
 - The parsing rules were derived by inspecting the actual raw files before any code was written.
 - The output was checked in two ways. First, three CSV rows (one compiled set, one failed build and the "no valid submission" set) were compared side by side with their source files. Second, the coverage means were recomputed independently from the raw coverage summaries.
